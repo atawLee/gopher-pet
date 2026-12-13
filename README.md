@@ -4,12 +4,12 @@
 
 ## 설치 및 실행
 
+Orca 실험판 소스가 있는 워크트리의 루트에서 실행하세요.
+
 macOS 또는 Linux에서 Git과 Go 1.22 이상이 필요합니다. macOS에서 Homebrew를 쓴다면 `brew install go git`으로 준비할 수 있습니다.
 
 ```sh
-git clone -b orca https://github.com/atawLee/gopher-pet.git
-cd gopher-pet
-go build -o gopher-pet .
+go build -o gopher-pet ./cmd/gopher-pet
 ./gopher-pet
 ```
 
@@ -17,7 +17,7 @@ go build -o gopher-pet .
 
 ```sh
 mkdir -p "$HOME/.local/bin"
-GOBIN="$HOME/.local/bin" go install .
+GOBIN="$HOME/.local/bin" go install ./cmd/gopher-pet
 export PATH="$HOME/.local/bin:$PATH"
 gopher-pet gallery
 ```
@@ -29,7 +29,7 @@ gopher-pet gallery
 빌드 없이 프로젝트 폴더에서 바로 시작할 수도 있습니다.
 
 ```sh
-go run .
+go run ./cmd/gopher-pet
 ```
 
 키를 입력하고 Enter를 누르세요.
@@ -63,7 +63,7 @@ go run .
 
 ## 진화 도감
 
-`./gopher-pet gallery`로 저장 데이터를 바꾸지 않고 [전체 그림](art.go)을 볼 수 있습니다.
+`./gopher-pet gallery`로 저장 데이터를 바꾸지 않고 [전체 그림](assets/gophers)을 볼 수 있습니다.
 
 | 레벨 | 모습 |
 |---|---|
@@ -82,7 +82,7 @@ go run .
 ## 다른 저장소에서 간식 받기
 
 ```sh
-go build -o gopher-pet .
+go build -o gopher-pet ./cmd/gopher-pet
 pet="$PWD/gopher-pet"
 cd /path/to/your/repo
 "$pet"
@@ -91,12 +91,12 @@ cd /path/to/your/repo
 4를 선택하면 로컬에서 현재 커밋 해시를 읽습니다. 모든 저장소에서 한 마리를 함께 키웁니다. 이름, 능력치, 수집품, 보상받은 커밋 해시는 ~/.gopher-pet/orca/pet.json에 자동 저장됩니다. 별도 저장 폴더로 시연하려면 다음처럼 실행하세요.
 
 ```sh
-GOPHER_HOME="$(mktemp -d)" go run .
+GOPHER_HOME="$(mktemp -d)" go run ./cmd/gopher-pet
 ```
 
 ## 개발
 
-게임 규칙은 pet.go, 터미널 화면과 저장 처리는 main.go에 있습니다.
+[아키텍처 안내](docs/architecture.md)에서 게임 규칙, 포트, 어댑터와 ASCII 아트의 위치를 확인하세요. 실행 진입점은 [cmd/gopher-pet](cmd/gopher-pet/main.go)입니다.
 
 ```sh
 go test ./...
@@ -108,7 +108,7 @@ go vet ./...
 프로젝트 폴더에서 한 번 설치하세요.
 
 ```sh
-go run . install
+go run ./cmd/gopher-pet install
 ```
 
 이후 Git이 post-commit 훅을 실행하면 포만감이 가득 차고 5 XP를 얻습니다. 게임을 꺼 둬도 동작합니다. 켜 둔 게임에서는 Enter를 누르면 최신 상태가 표시됩니다. 수동 간식과 보상 기록을 공유하므로 같은 해시는 한 번만 인정됩니다. amend로 해시가 바뀌면 새 보상을 받습니다.
@@ -120,7 +120,7 @@ go run . install
 "$pet" uninstall
 ```
 
-설치 시 실행 파일을 ~/.gopher-pet/orca/gopher-pet-hook에 복사합니다. 코드를 업데이트한 뒤 다시 설치하면 같은 저장 폴더를 사용하는 모든 훅의 실행 파일이 갱신됩니다. GOPHER_HOME을 지정했다면 해제할 때도 같은 경로를 지정하세요. 프로젝트에서 `go run . uninstall`을 실행하면 해당 저장소의 훅만 삭제됩니다. 게임 기록과 공유 실행 파일은 유지됩니다.
+설치 시 실행 파일을 ~/.gopher-pet/orca/gopher-pet-hook에 복사합니다. 코드를 업데이트한 뒤 다시 설치하면 같은 저장 폴더를 사용하는 모든 훅의 실행 파일이 갱신됩니다. GOPHER_HOME을 지정했다면 해제할 때도 같은 경로를 지정하세요. 프로젝트에서 `go run ./cmd/gopher-pet uninstall`을 실행하면 해당 저장소의 훅만 삭제됩니다. 게임 기록과 공유 실행 파일은 유지됩니다.
 
 기존 post-commit이나 core.hooksPath가 있으면 설치를 중단합니다. 기존 셸 훅에 직접 연결하려면 아래 예시의 경로를 실제 빌드 결과의 절대 경로로 바꿔 종료 전에 추가하세요. 여러 저장소에서 공유하는 훅이라면 모든 대상 저장소에 적용됩니다.
 

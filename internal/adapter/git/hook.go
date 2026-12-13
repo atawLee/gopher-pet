@@ -1,4 +1,4 @@
-package main
+package git
 
 import (
 	"errors"
@@ -7,11 +7,16 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"gopher-pet/internal/atomicfile"
 )
 
 func quote(s string) string { return "'" + strings.ReplaceAll(s, "'", "'\\''") + "'" }
 
-func configureHook(action, dir string) error {
+type Hooks struct{ Home string }
+
+func (h Hooks) Configure(action string) error {
+	dir := h.Home
 	if err := exec.Command("git", "config", "--get", "core.hooksPath").Run(); err == nil {
 		return errors.New("core.hooksPath 설정이 있어 자동 변경을 건너뜁니다. README의 수동 연동 방법을 확인하세요")
 	} else if exit, ok := err.(*exec.ExitError); !ok || exit.ExitCode() != 1 {
@@ -54,7 +59,7 @@ func configureHook(action, dir string) error {
 	if err != nil {
 		return err
 	}
-	if err = writeAtomic(bin, data, 0700); err != nil {
+	if err = atomicfile.Write(bin, data, 0700); err != nil {
 		return err
 	}
 	if !installed {
