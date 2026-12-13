@@ -3,9 +3,8 @@ package domain
 import "time"
 
 type Pet struct {
-	Recent  []Signals             `json:",omitempty"`
-	Profile *Profile              `json:",omitempty"`
-	Agents  map[string]AgentStats `json:",omitempty"`
+	Recent  []Signals `json:",omitempty"`
+	Profile *Profile  `json:",omitempty"`
 	Role    Role
 	Votes   map[Role]int
 	Name    string

@@ -3,7 +3,6 @@ package cli
 import (
 	"errors"
 	"fmt"
-	"sort"
 	"strings"
 
 	"gopher-pet/internal/application"
@@ -26,15 +25,6 @@ func draw(p domain.Pet, stats domain.Progress) {
 		fmt.Printf("  Lv.%d 진화까지 커밋 %d개\n", next, (left+domain.CommitXP-1)/domain.CommitXP)
 	}
 	fmt.Printf("\n  커밋   오늘 %d · 최근 7일 %d · 누적 %d\n  연속 커밋 %d일\n\n  %s\n", stats.Today, stats.Week, stats.Total, stats.Streak, rendering.Forecast(p))
-	var names []string
-	for name := range p.Agents {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		stats := p.Agents[name]
-		fmt.Printf("  %s · 응답 %d · 도구 %d · 하위 에이전트 종료 %d\n", name, stats.Turns, stats.Tools, stats.Subagents)
-	}
 	if stats.Total == 0 {
 		fmt.Println("\n  저장소에서 gopher-pet install 후 첫 변경을 커밋해 보세요.")
 	}
@@ -97,5 +87,5 @@ func Run(args []string, game application.Game, hooks application.Hooks) error {
 			return nil
 		}
 	}
-	return errors.New("사용법: gopher-pet [analyze [--demo] | ai setup|status|off | status | rename 이름 | setup [도구] | hooks status|remove [도구] | install | uninstall | feed | gallery | paths]")
+	return errors.New("사용법: gopher-pet [analyze [--demo] | ai setup|status|off | status | rename 이름 | setup | install | uninstall | feed | gallery | paths]")
 }

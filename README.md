@@ -10,12 +10,16 @@ macOS 또는 Linux에서 Git과 Go 1.26.11 이상이 필요합니다. macOS에�
 git clone https://github.com/atawLee/gopher-pet.git
 cd gopher-pet
 go build -o gopher-pet ./cmd/gopher-pet
-./gopher-pet
+./gopher-pet setup
+export PATH="$HOME/.local/bin:$PATH"
+gopher-pet
 ```
+
+`setup`은 실행 파일을 `~/.local/bin`에 설치하고, 이미 설치된 기본 Git 훅 실행 파일도 갱신합니다. 새 터미널에서도 사용하려면 위의 export 줄을 셸 설정 파일에 추가하세요. 커밋으로 키우려면 원하는 Git 저장소에서 `gopher-pet install`을 한 번 실행하세요.
 
 ## Google ADK로 로컬 직업 분석하기 (선택)
 
-[Google ADK for Go](https://adk.dev/get-started/go/)의 에이전트가 [llama.cpp](https://github.com/ggml-org/llama.cpp)로 [Qwen2.5-Coder 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF)를 한 번 실행합니다. API 키와 상시 서버가 필요 없습니다. 아래 명령은 AI 코딩 도구의 글로벌 훅 설정과 독립적으로 동작합니다.
+[Google ADK for Go](https://adk.dev/get-started/go/)의 에이전트가 [llama.cpp](https://github.com/ggml-org/llama.cpp)로 [Qwen2.5-Coder 1.5B Instruct](https://huggingface.co/Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF)를 한 번 실행합니다. API 키와 상시 서버가 필요 없습니다.
 
 ```sh
 ./gopher-pet ai setup
@@ -24,45 +28,15 @@ go build -o gopher-pet ./cmd/gopher-pet
 ./gopher-pet analyze
 ```
 
-- `ai setup` 또는 `setup --ai`는 llama-cli가 없으면 Homebrew로 llama.cpp를 설치합니다. Homebrew가 없다면 먼저 llama-cli를 설치하세요. Q4_K_M 모델 약 1.12 GB를 저장 폴더의 models/에 내려받아 SHA-256을 검증합니다.
+- `ai setup`은 llama-cli가 없으면 Homebrew로 llama.cpp를 설치합니다. Homebrew가 없다면 먼저 llama-cli를 설치하세요. Q4_K_M 모델 약 1.12 GB를 저장 폴더의 models/에 내려받아 SHA-256을 검증합니다.
 - `analyze --demo`는 시연용 통계로 실제 모델을 실행합니다. 고퍼의 기록은 바뀌지 않습니다.
 - `analyze`는 활성화 이후 보상받은 최근 20개 커밋을 분석합니다. 기록이 전혀 없으면 현재 Git HEAD 한 건을 사용합니다. 단서가 없는 경우 기존 직업을 유지합니다. 자동 분석을 위해 기존 Git 훅도 최신 바이너리로 갱신하세요. 연결된 저장소에서 새 실행 파일로 install을 다시 실행하면 됩니다.
-- 10, 20, …, 100레벨에 도달하면 기존 규칙대로 먼저 진화하고, 별도 프로세스에서 직업을 분석합니다. 추론은 최대 90초이며 모델 실행에 실패해도 경험치와 동료를 유지합니다. 일반 상태 조회와 AI 코딩 도구 이벤트는 추론을 시작하지 않습니다.
+- 10, 20, …, 100레벨에 도달하면 기존 규칙대로 먼저 진화하고, 별도 프로세스에서 직업을 분석합니다. 추론은 최대 90초이며 모델 실행에 실패해도 경험치와 동료를 유지합니다. 일반 상태 조회는 추론을 시작하지 않습니다.
 - `ai off`는 분석을 끕니다. 기존 프로필과 내려받은 모델은 유지합니다.
 
 변경 경로와 지원 언어의 추가 코드(diff 앞 256 KiB 이내)에서 정해진 기술 단서만 추출합니다. 파일명, 코드, 프롬프트 원문은 모델에 전달하거나 저장하지 않습니다. 최근 단서와 직업은 pet.json 안에 저장합니다. 여러 연동 저장소의 기록이 합쳐지며 사용자별로 구분하지 않습니다.
 
 분류 후보는 프론트엔드, 백엔드, 풀스택, DevOps, AI 엔지니어, AI 오케스트레이터입니다. UI와 서버 단서가 모두 있고 양쪽의 가장 높은 빈도가 두 배 이내라면 풀스택을 후보로 사용합니다. AI 오케스트레이터에는 에이전트 구성 코드 단서가 필요합니다. 로컬 규칙으로 후보를 좁히고 모델이 그 안에서 고릅니다. 결과는 최근 작업을 반영하는 게임용 추정입니다.
-
-## AI 도구의 글로벌 훅 자동 설치
-
-```sh
-./gopher-pet hooks status
-./gopher-pet setup
-```
-
-`setup`은 실행 파일을 `~/.local/bin/gopher-pet`에 설치합니다. 기존 기본 Git 급식용 실행 파일이 있으면 함께 갱신합니다. 이후 아래 도구 중 설정 파일이 있거나 PATH에서 실행할 수 있는 도구에만 글로벌 훅을 추가합니다. 특정 도구 하나만 등록하려면 전체 설치 대신 `./gopher-pet setup claude`처럼 실행하세요. 사용자 지정 설정 경로는 지원하지 않습니다.
-
-| 도구 | 기본 설정 파일 | 집계하는 이벤트 |
-|---|---|---|
-| [Codex](https://developers.openai.com/codex/hooks/) | ~/.codex/hooks.json | Stop, PostToolUse, SubagentStop |
-| [Claude Code](https://code.claude.com/docs/en/hooks) | ~/.claude/settings.json | Stop, PostToolUse, SubagentStop |
-| [Gemini CLI](https://geminicli.com/docs/hooks/reference/) | ~/.gemini/settings.json | AfterAgent, AfterTool |
-
-도구를 다시 시작하고 Codex에서는 `/hooks`로 추가된 명령을 검토한 뒤 신뢰할 훅을 선택하세요. `hooks status`는 설정 파일의 등록 개수를 보여줍니다. 실제 실행 여부는 상태 화면에 표시되는 도구별 횟수로 확인하세요.
-
-설정 파일을 변경하기 전 같은 폴더에 숨김 백업 `.파일명.gopher-pet-*.bak`을 만듭니다. 원래 설정이 포함돼 있으니 백업은 공개하지 마세요. 기존 훅을 유지하고 고퍼의 동일한 등록은 건너뜁니다. 설치 시 JSON 서식과 키 순서는 바뀔 수 있습니다. 표준 JSON이 아닌 설정이나 심볼릭 링크를 만나면 해당 설정을 변경하지 않습니다.
-
-모든 프로젝트에서 발생한 이벤트를 집계합니다. 고퍼는 에이전트의 표준 입력을 읽지 않고 도구별 횟수만 로컬 저장 파일에 누적합니다. 응답, 도구 사용, 하위 에이전트 종료 횟수는 XP나 직군 판정에 반영하지 않습니다. API 키가 필요하지 않습니다.
-
-```sh
-# ~/.local/bin이 PATH에 없다면 아래 줄을 셸 설정에도 추가하세요.
-export PATH="$HOME/.local/bin:$PATH"
-gopher-pet hooks status
-gopher-pet
-```
-
-`gopher-pet hooks remove gemini`는 Gemini CLI의 고퍼 훅만 해제합니다. `gopher-pet hooks remove`는 세 도구에서 고퍼 훅을 해제하고 실행 파일, 게임 데이터, Git 훅은 유지합니다.
 
 ## 커밋으로 키우기
 

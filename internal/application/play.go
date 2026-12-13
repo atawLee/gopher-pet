@@ -58,12 +58,3 @@ func (g Game) Rename(name string) error {
 		}
 	})
 }
-
-func (g Game) RecordAgent(provider string, event domain.AgentActivity) error {
-	return g.Store.Update(func(p *domain.Pet, fresh bool) {
-		if fresh {
-			*p = domain.NewPet(g.Now())
-		}
-		p.RecordAgent(provider, event)
-	})
-}

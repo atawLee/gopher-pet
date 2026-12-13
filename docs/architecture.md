@@ -14,8 +14,7 @@ cmd/gopher-pet ──┬── adapter/cli ──┬── application ── do
 
 1. Git post-commit 훅이 feed를 실행하면 Game.Claim은 ActivityCollector로 HEAD 해시와 변경 경로를 가져온다.
 2. PetRepository.Update는 잠금 안에서 최신 상태를 읽는다. 변경 파일이 있는 새 커밋만 일별 기록과 XP에 반영한다. 활동별 투표 후 레벨 구간이 바뀌면 진화한다.
-3. 에이전트 훅은 agent-event 명령에 제공자와 이벤트 이름만 넘긴다. Game.RecordAgent가 별도의 통계를 갱신한다. LLM을 실행하지 않는다.
-4. JSON 어댑터는 임시 파일을 원자적으로 교체한다. 기본 명령과 status는 Load로 스냅샷만 읽어 출력하고 종료한다.
+3. JSON 어댑터는 임시 파일을 원자적으로 교체한다. 기본 명령과 status는 Load로 스냅샷만 읽어 출력하고 종료한다.
 
 ## 변경 지점
 
