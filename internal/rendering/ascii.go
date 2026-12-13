@@ -32,15 +32,17 @@ func Stage(p domain.Pet) string {
 }
 
 func Portrait(p domain.Pet) string {
-	eye := "(o)"
-	switch {
-	case p.Food < 2:
-		eye = "(T)"
-	case p.Energy < 3:
-		eye = "(-)"
-	case p.Food >= 9:
-		eye = "(^)"
+	return portrait(p, "(o)")
+}
+
+func ActivePortrait(p domain.Pet, today int) string {
+	if today > 0 {
+		return portrait(p, "(^)")
 	}
+	return Portrait(p)
+}
+
+func portrait(p domain.Pet, eye string) string {
 	return decorate(p, strings.Trim(outfits[p.Level()/10].art, "\n"), eye)
 }
 

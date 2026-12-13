@@ -24,7 +24,7 @@ func TestEvolution(t *testing.T) {
 
 func TestForms(t *testing.T) {
 	p := domain.Pet{Role: domain.Guardian, XP: 90, Food: 10}
-	if !strings.Contains(Portrait(p), "<->") {
+	if !strings.Contains(ActivePortrait(p, 1), "<^>") {
 		t.Fatal(p)
 	}
 	for i := 1; i <= 10; i++ {

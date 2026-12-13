@@ -5,44 +5,31 @@ import (
 	"time"
 )
 
-func TestHunger(t *testing.T) {
-	now := time.Now()
+func TestDailyProgress(t *testing.T) {
+	now := time.Date(2026, 1, 1, 8, 0, 0, 0, time.Local)
 	p := NewPet(now)
-	p.Tick(now.Add(5 * time.Hour))
-	p.Tick(now.Add(6 * time.Hour))
-	if p.Food != 5 {
+	for i, days := range []int{-7, -2, -1, 0, 0} {
+		c := Commit{Hash: string(rune('a' + i)), Files: []string{"main.go"}}
+		when := now.AddDate(0, 0, days)
+		if p.Claim(c, when) != Rewarded || p.Claim(c, now) != AlreadyClaimed {
+			t.Fatal(c)
+		}
+	}
+	if p.Claim(Commit{Hash: "empty"}, now) != EmptyCommit || p.XP != 25 {
 		t.Fatal(p)
 	}
-	p.Tick(now.Add(90 * time.Hour))
-	p.Dig(99)
-	if p.Food != 0 || p.XP != 0 {
-		t.Fatal(p)
+	if got := p.Progress(now); got != (Progress{Today: 2, Week: 4, Total: 5, Streak: 3}) {
+		t.Fatal(got)
 	}
-	p.Feed()
-	if p.Food != 4 {
-		t.Fatal(p)
-	}
-}
-
-func TestAdventure(t *testing.T) {
-	p := NewPet(time.Now())
-	p.Dig(90)
-	p.Dig(0)
-	p.Dig(60)
-	if p.XP != 10 || p.Level() != 2 || p.Treasures != [3]int{1, 0, 1} {
-		t.Fatal(p)
-	}
-	p.Nap()
-	p.Dig(60)
-	if p.XP != 14 || p.Energy != 7 {
-		t.Fatal(p)
+	if p.Progress(now.AddDate(0, 0, 1)).Streak != 3 || p.Progress(now.AddDate(0, 0, 2)).Streak != 0 {
+		t.Fatal("streak")
 	}
 }
 
 func TestCommit(t *testing.T) {
 	p := NewPet(time.Now())
 	for _, head := range []string{"", "a", "b", "a"} {
-		p.Claim(Commit{Hash: head})
+		p.Claim(Commit{Hash: head, Files: []string{"main.go"}}, time.Now())
 	}
 	if p.XP != 10 {
 		t.Fatal(p)
@@ -56,7 +43,7 @@ func TestRoutes(t *testing.T) {
 		t.Fatal(p)
 	}
 	p.record([]string{"tests/test_ui.py"})
-	p.Claim(Commit{Hash: "a"})
+	p.Claim(Commit{Hash: "a", Files: []string{"api_test.go"}}, time.Now())
 	p.Evolve(9)
 	if p.Role != Guardian || len(p.Votes) != 0 {
 		t.Fatal(p)

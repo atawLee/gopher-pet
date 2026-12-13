@@ -5,12 +5,27 @@ import (
 	"errors"
 	"os"
 	"syscall"
+	"time"
 
 	"gopher-pet/internal/atomicfile"
 	"gopher-pet/internal/domain"
 )
 
 type JSON struct{ Path string }
+
+// Atomic replacement lets a reader observe one complete snapshot without a write lock.
+func (s JSON) Load() (domain.Pet, error) {
+	var p domain.Pet
+	data, err := os.ReadFile(s.Path)
+	if errors.Is(err, os.ErrNotExist) {
+		return domain.NewPet(time.Now()), nil
+	}
+	if err != nil {
+		return p, err
+	}
+	err = json.Unmarshal(data, &p)
+	return p, err
+}
 
 func (s JSON) Update(change func(*domain.Pet, bool)) error {
 	lock, err := os.OpenFile(s.Path+".lock", os.O_CREATE|os.O_RDWR, 0600)

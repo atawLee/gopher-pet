@@ -1,59 +1,69 @@
 package application
 
 import (
+	"errors"
 	"time"
 
 	"gopher-pet/internal/domain"
 )
 
 type Game struct {
-	Store    PetRepository
-	Activity ActivityCollector
-	Now      func() time.Time
-	Roll     func() int
+	OnEvolution func() error
+	Store       PetRepository
+	Activity    ActivityCollector
+	Now         func() time.Time
 }
 
 type Turn struct {
-	Pet     domain.Pet
-	Outcome domain.Outcome
-	Evolved bool
+	Pet             domain.Pet
+	Outcome         domain.Outcome
+	Evolved         bool
+	AnalysisStarted bool
 }
 
-func (g Game) Play(action domain.Action, name string) (Turn, error) {
-	var commit domain.Commit
-	if action == domain.Claim {
-		// Git I/O must finish before we acquire the save lock.
-		commit = g.Activity.Latest()
-	}
+func (g Game) Status() (domain.Pet, domain.Progress, error) {
+	p, err := g.Store.Load()
+	return p, p.Progress(g.Now()), err
+}
+
+func (g Game) Claim() (Turn, error) {
+	c := g.Activity.Latest()
 	var result Turn
 	err := g.Store.Update(func(p *domain.Pet, fresh bool) {
 		now := g.Now()
 		if fresh {
 			*p = domain.NewPet(now)
 		}
-		p.Tick(now)
 		before := p.Level()
-		switch action {
-		case domain.Refresh:
-			result.Outcome = domain.WelcomeBack
-			if fresh {
-				result.Outcome = domain.Welcome
-			}
-		case domain.Rename:
-			result.Outcome = p.Rename(name)
-		case domain.Feed:
-			result.Outcome = p.Feed()
-		case domain.Dig:
-			result.Outcome = p.Dig(g.Roll())
-		case domain.Nap:
-			result.Outcome = p.Nap()
-		case domain.Claim:
-			result.Outcome = p.Claim(commit)
-		default:
-			result.Outcome = domain.Invalid
-		}
+		result.Outcome = p.Claim(c, now)
 		result.Evolved = p.Evolve(before)
 		result.Pet = *p
 	})
+	if err == nil && result.Evolved && g.OnEvolution != nil {
+		result.AnalysisStarted = g.OnEvolution() == nil
+	}
 	return result, err
+}
+
+func (g Game) Rename(name string) error {
+	candidate := domain.NewPet(g.Now())
+	if !candidate.Rename(name) {
+		return errors.New("이름은 1~12자로 입력하세요")
+	}
+	return g.Store.Update(func(p *domain.Pet, fresh bool) {
+		if fresh {
+			*p = candidate
+		} else {
+			p.Name = candidate.Name
+		}
+	})
+}
+
+func (g Game) RecordAgent(provider string, event domain.AgentActivity) error {
+	return g.Store.Update(func(p *domain.Pet, fresh bool) {
+		if fresh {
+			*p = domain.NewPet(g.Now())
+		}
+		p.RecordAgent(provider, event)
+	})
 }

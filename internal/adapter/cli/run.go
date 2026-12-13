@@ -1,10 +1,9 @@
 package cli
 
 import (
-	"bufio"
 	"errors"
 	"fmt"
-	"os"
+	"sort"
 	"strings"
 
 	"gopher-pet/internal/application"
@@ -12,34 +11,34 @@ import (
 	"gopher-pet/internal/rendering"
 )
 
-func bar(n int) string {
-	n = max(0, min(10, n))
-	return strings.Repeat("■", n) + strings.Repeat("·", 10-n)
-}
-
-func draw(p domain.Pet, msg string, clear bool) {
-	if clear {
-		fmt.Print("\033[2J\033[H")
+func draw(p domain.Pet, stats domain.Progress) {
+	fmt.Printf("\n  %s · Lv.%d %s\n%s\n\n", p.Name, p.Level(), rendering.Stage(p), rendering.ActivePortrait(p, stats.Today))
+	if p.Profile != nil {
+		fmt.Printf("  직업  %s · Lv.%d 분석\n", p.Profile.Job, p.Profile.Level)
 	}
-	progress := fmt.Sprintf("XP %d/%d", p.XP%domain.XPPerLevel, domain.XPPerLevel)
 	if p.Level() == domain.MaxLevel {
-		progress = fmt.Sprintf("MAX · 누적 %d XP", p.XP)
+		fmt.Printf("  최고 레벨 · 누적 %d XP\n", p.XP)
+	} else {
+		xp := p.XP % domain.XPPerLevel
+		next := (p.Level()/10 + 1) * 10
+		left := (next-1)*domain.XPPerLevel - p.XP
+		fmt.Printf("  %s%s  %d/%d XP · 누적 %d XP\n", strings.Repeat("■", xp), strings.Repeat("·", domain.XPPerLevel-xp), xp, domain.XPPerLevel, p.XP)
+		fmt.Printf("  Lv.%d 진화까지 커밋 %d개\n", next, (left+domain.CommitXP-1)/domain.CommitXP)
 	}
-	fmt.Printf(`
-  GOPHER PET    /    %s · %s
-%s
-
-  Lv.%d   %s
-  포만감  %s   에너지  %s
-
-  조약돌 %d   네잎클로버 %d   황금 도토리 %d
-
-  %s
-  “%s”
-
-  1 밥 주기   2 보물 찾기   3 낮잠
-  4 커밋 간식   n 이름 변경   q 종료
-  > `, p.Name, rendering.Stage(p), rendering.Portrait(p), p.Level(), progress, bar(p.Food), bar(p.Energy), p.Treasures[0], p.Treasures[1], p.Treasures[2], rendering.Forecast(p), msg)
+	fmt.Printf("\n  커밋   오늘 %d · 최근 7일 %d · 누적 %d\n  연속 커밋 %d일\n\n  %s\n", stats.Today, stats.Week, stats.Total, stats.Streak, rendering.Forecast(p))
+	var names []string
+	for name := range p.Agents {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		stats := p.Agents[name]
+		fmt.Printf("  %s · 응답 %d · 도구 %d · 하위 에이전트 종료 %d\n", name, stats.Turns, stats.Tools, stats.Subagents)
+	}
+	if stats.Total == 0 {
+		fmt.Println("\n  저장소에서 gopher-pet install 후 첫 변경을 커밋해 보세요.")
+	}
+	fmt.Println()
 }
 
 func Preview(args []string) bool {
@@ -57,52 +56,46 @@ func Preview(args []string) bool {
 	return true
 }
 
-var keys = map[string]domain.Action{
-	"": domain.Refresh, "n": domain.Rename, "1": domain.Feed, "2": domain.Dig, "3": domain.Nap, "4": domain.Claim,
-}
-
 func Run(args []string, game application.Game, hooks application.Hooks) error {
-	if len(args) > 0 {
+	if len(args) == 2 && args[0] == "rename" {
+		return game.Rename(args[1])
+	}
+	if len(args) == 0 || (len(args) == 1 && args[0] == "status") {
+		p, stats, err := game.Status()
+		if err != nil {
+			return err
+		}
+		draw(p, stats)
+		return nil
+	}
+	if len(args) == 1 {
 		switch args[0] {
 		case "install", "uninstall":
 			return hooks.Configure(args[0])
 		case "feed":
-			t, err := game.Play(domain.Claim, "")
-			if err == nil {
-				fmt.Printf("🐹 %s · %s\n", t.Pet.Name, message(t))
+			t, err := game.Claim()
+			if err != nil {
+				return err
 			}
-			return err
-		default:
-			return errors.New("사용법: gopher-pet [install|uninstall|feed|gallery|paths]")
-		}
-	}
-	info, err := os.Stdout.Stat()
-	if err != nil {
-		return err
-	}
-	clear := info.Mode()&os.ModeCharDevice != 0 && os.Getenv("TERM") != "dumb"
-	in := bufio.NewScanner(os.Stdin)
-	cmd, name := "", ""
-	for {
-		turn, err := game.Play(keys[cmd], name)
-		if err != nil {
-			return err
-		}
-		draw(turn.Pet, message(turn), clear)
-		if !in.Scan() {
-			return in.Err()
-		}
-		cmd = strings.TrimSpace(in.Text())
-		switch cmd {
-		case "q":
-			fmt.Println("다음에 또 놀자!")
+			switch t.Outcome {
+			case domain.NoCommit:
+				fmt.Println("커밋이 있는 Git 저장소에서 실행하세요.")
+			case domain.AlreadyClaimed:
+				fmt.Println("이미 반영한 커밋입니다.")
+			case domain.EmptyCommit:
+				fmt.Println("변경 파일이 없어 성장 기록에서 제외했습니다.")
+			case domain.Rewarded:
+				fmt.Printf("🐹 %s · 커밋 %d개 · +%d XP · Lv.%d", t.Pet.Name, len(t.Pet.Claimed), domain.CommitXP, t.Pet.Level())
+				if t.Evolved {
+					fmt.Printf(" · %s 진화!", rendering.Stage(t.Pet))
+					if t.AnalysisStarted {
+						fmt.Print(" · 로컬 직업 분석 시작")
+					}
+				}
+				fmt.Println()
+			}
 			return nil
-		case "n":
-			fmt.Print("  새 이름 > ")
-			if !in.Scan() {
-				return in.Err()
-			}
-			name = strings.TrimSpace(in.Text())
 		}
 	}
+	return errors.New("사용법: gopher-pet [analyze [--demo] | ai setup|status|off | status | rename 이름 | setup [도구] | hooks status|remove [도구] | install | uninstall | feed | gallery | paths]")
 }

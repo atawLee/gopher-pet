@@ -38,7 +38,7 @@ func TestPostCommit(t *testing.T) {
 			t.Fatal(err)
 		}
 		var p domain.Pet
-		if err = json.Unmarshal(data, &p); err != nil || p.XP != xp || p.Food != 10 || p.Votes[domain.Writer] != 1 {
+		if err = json.Unmarshal(data, &p); err != nil || p.XP != xp || len(p.Claimed) != xp/5 || p.Votes[domain.Writer] != 1 {
 			t.Fatal(p, err)
 		}
 	}
@@ -54,8 +54,18 @@ func TestPostCommit(t *testing.T) {
 	run(bin, "feed")
 	check(5)
 	commit()
+	check(5)
+	if err := os.WriteFile(filepath.Join(root, "main.go"), []byte("package main"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	run("git", "add", "main.go")
+	commit()
 	check(10)
 	run(bin, "uninstall")
+	if err := os.WriteFile(filepath.Join(root, "main.go"), []byte("package main\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	run("git", "add", "main.go")
 	commit()
 	check(10)
 	hook := filepath.Join(root, ".git", "hooks", "post-commit")
@@ -71,5 +81,25 @@ func TestPostCommit(t *testing.T) {
 		if b, err := os.ReadFile(hook); err != nil || string(b) != "#!/bin/sh\nexit 0\n" {
 			t.Fatal("hook changed")
 		}
+	}
+}
+
+func TestStatusDoesNotChangeLegacySave(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("GOPHER_HOME", home)
+	path := filepath.Join(home, "pet.json")
+	old := `{"Name":"콩이","XP":30,"Claimed":{"a":true},"Food":7,"Treasures":[2,1,0]}`
+	if err := os.WriteFile(path, []byte(old), 0600); err != nil {
+		t.Fatal(err)
+	}
+	args := os.Args
+	defer func() { os.Args = args }()
+	os.Args = []string{"gopher-pet"}
+	if err := run(); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(path)
+	if err != nil || string(data) != old {
+		t.Fatal(err, string(data))
 	}
 }

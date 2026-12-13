@@ -1,89 +1,45 @@
 package domain
 
-import "strings"
-
-type Action int
-
-const (
-	Unknown Action = iota
-	Refresh
-	Rename
-	Feed
-	Dig
-	Nap
-	Claim
+import (
+	"strings"
+	"time"
+	"unicode"
 )
 
 type Outcome int
 
 const (
-	Invalid Outcome = iota
-	Welcome
-	WelcomeBack
-	Renamed
-	InvalidName
-	Full
-	Fed
-	Hungry
-	Tired
-	Pebble
-	Clover
-	Acorn
-	Rested
-	NoCommit
+	NoCommit Outcome = iota
+	EmptyCommit
 	AlreadyClaimed
 	Rewarded
+	CommitXP = 5
 )
 
-func (p *Pet) Rename(name string) Outcome {
-	if name == "" || len([]rune(name)) > 12 || strings.ContainsAny(name, "\x1b\t\r") {
-		return InvalidName
+func (p *Pet) Rename(name string) bool {
+	name = strings.TrimSpace(name)
+	if name == "" || len([]rune(name)) > 12 || strings.IndexFunc(name, unicode.IsControl) >= 0 {
+		return false
 	}
 	p.Name = name
-	return Renamed
-}
-
-func (p *Pet) Feed() Outcome {
-	if p.Food == 10 {
-		return Full
-	}
-	p.Food = min(10, p.Food+4)
-	return Fed
-}
-
-func (p *Pet) Nap() Outcome { p.Energy = 10; return Rested }
-
-func (p *Pet) Dig(roll int) Outcome {
-	if p.Food < 2 {
-		return Hungry
-	}
-	if p.Energy < 3 {
-		return Tired
-	}
-	p.Food -= 2
-	p.Energy -= 3
-	i := 0
-	if roll >= 90 {
-		i = 2
-	} else if roll >= 60 {
-		i = 1
-	}
-	p.Treasures[i]++
-	p.XP += [...]int{2, 4, 8}[i]
-	return [...]Outcome{Pebble, Clover, Acorn}[i]
+	return true
 }
 
 type Commit struct {
-	Hash  string
-	Files []string
+	Signals Signals
+	Hash    string
+	Files   []string
 }
 
-func (p *Pet) Claim(c Commit) Outcome {
+func (p *Pet) Claim(c Commit, now time.Time) Outcome {
 	if c.Hash == "" {
 		return NoCommit
 	}
 	if p.Claimed[c.Hash] {
 		return AlreadyClaimed
+	}
+	if len(c.Files) == 0 {
+		return EmptyCommit
 	}
 	if p.Level() < MaxLevel {
 		p.record(c.Files)
@@ -91,8 +47,34 @@ func (p *Pet) Claim(c Commit) Outcome {
 	if p.Claimed == nil {
 		p.Claimed = make(map[string]bool)
 	}
+	if p.Daily == nil {
+		p.Daily = make(map[string]int)
+	}
+	if c.Signals != nil {
+		p.Remember(c.Signals)
+	}
 	p.Claimed[c.Hash] = true
-	p.Food = 10
-	p.XP += 5
+	p.Daily[now.Format(time.DateOnly)]++
+	p.XP += CommitXP
 	return Rewarded
+}
+
+type Progress struct {
+	Today, Week, Streak, Total int
+}
+
+func (p Pet) Progress(now time.Time) Progress {
+	count := func(days int) int { return p.Daily[now.AddDate(0, 0, -days).Format(time.DateOnly)] }
+	result := Progress{Today: count(0), Total: len(p.Claimed)}
+	for i := 0; i < 7; i++ {
+		result.Week += count(i)
+	}
+	start := 0
+	if result.Today == 0 {
+		start = 1
+	}
+	for i := start; count(i) > 0; i++ {
+		result.Streak++
+	}
+	return result
 }
