@@ -49,28 +49,16 @@ func draw(p Pet, msg string, clear bool) {
 	if clear {
 		fmt.Print("\033[2J\033[H")
 	}
-	eyes := "●   ●"
-	if p.Food < 2 {
-		eyes = "T   T"
-	} else if p.Energy < 3 {
-		eyes = "-   -"
-	} else if p.Food >= 9 {
-		eyes = "^   ^"
-	}
-	hat := ""
-	if p.XP >= 30 {
-		hat = "     ♛"
-	} else if p.XP >= 10 {
-		hat = "   __△__"
+	progress := fmt.Sprintf("XP %d/%d", p.XP%xpPerLevel, xpPerLevel)
+	if p.level() == maxLevel {
+		progress = fmt.Sprintf("MAX · 누적 %d XP", p.XP)
 	}
 	fmt.Printf(`
   GOPHER PET    /    %s · %s
- %s
-   ʕ‾‾‾‾‾‾‾ʔ
-   | %s |    Lv.%d   XP %d/10
-   |  (ᴥ)  |    포만감  %s
-   (つ ▯ ⊂ )    에너지  %s
-    ᵕ‾‾‾‾‾ᵕ
+%s
+
+  Lv.%d   %s
+  포만감  %s   에너지  %s
 
   조약돌 %d   네잎클로버 %d   황금 도토리 %d
 
@@ -78,7 +66,7 @@ func draw(p Pet, msg string, clear bool) {
 
   1 밥 주기   2 보물 찾기   3 낮잠
   4 커밋 간식   n 이름 변경   q 종료
-  > `, p.Name, p.stage(), hat, eyes, p.XP/10+1, p.XP%10, bar(p.Food), bar(p.Energy), p.Treasures[0], p.Treasures[1], p.Treasures[2], msg)
+  > `, p.Name, p.stage(), p.portrait(), p.level(), progress, bar(p.Food), bar(p.Energy), p.Treasures[0], p.Treasures[1], p.Treasures[2], msg)
 }
 
 // Reload under the lock so an open game never overwrites a hook's reward.
@@ -129,6 +117,10 @@ func update(path, cmd, name string) (Pet, string, error) {
 }
 
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "gallery" {
+		gallery()
+		return nil
+	}
 	dir := os.Getenv("GOPHER_HOME")
 	if dir == "" {
 		home, err := os.UserHomeDir()
@@ -152,7 +144,7 @@ func run() error {
 			}
 			return err
 		default:
-			return errors.New("사용법: gopher-pet [install|uninstall|feed]")
+			return errors.New("사용법: gopher-pet [install|uninstall|feed|gallery]")
 		}
 	}
 	info, err := os.Stdout.Stat()

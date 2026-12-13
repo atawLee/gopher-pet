@@ -28,7 +28,7 @@ func TestAdventure(t *testing.T) {
 	p.act("2", "", 90)
 	p.act("2", "", 0)
 	p.act("2", "", 60)
-	if p.XP != 10 || p.stage() != "꼬마 탐험가" || p.Treasures != [3]int{1, 0, 1} {
+	if p.XP != 10 || p.stage() != "아기 고퍼" || p.Treasures != [3]int{1, 0, 1} {
 		t.Fatal(p)
 	}
 	p.act("3", "", 0)
@@ -44,5 +44,20 @@ func TestCommit(t *testing.T) {
 	}
 	if p.XP != 10 {
 		t.Fatal(p)
+	}
+}
+
+func TestEvolution(t *testing.T) {
+	seen := map[string]bool{}
+	for xp := 0; xp <= 1100; xp++ {
+		p := Pet{XP: xp, Food: 7, Energy: 8}
+		level := min(100, xp/10+1)
+		if p.level() != level || p.stage() != outfits[level/10].name {
+			t.Fatal(xp, p.stage())
+		}
+		seen[p.portrait()] = true
+	}
+	if len(seen) != 11 {
+		t.Fatal(len(seen))
 	}
 }

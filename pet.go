@@ -27,15 +27,13 @@ func (p *Pet) tick(now time.Time) {
 	}
 }
 
-func (p Pet) stage() string {
-	switch {
-	case p.XP >= 30:
-		return "탐험대장"
-	case p.XP >= 10:
-		return "꼬마 탐험가"
-	default:
-		return "아기 고퍼"
-	}
+const (
+	xpPerLevel = 10
+	maxLevel   = 100
+)
+
+func (p Pet) level() int {
+	return min(maxLevel, max(1, p.XP/xpPerLevel+1))
 }
 
 func (p *Pet) act(action, head string, roll int) string {
