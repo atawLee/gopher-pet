@@ -67,3 +67,7 @@ go run . install
 ```sh
 "/absolute/path/to/gopher-pet" feed || :
 ```
+
+## 라이선스
+
+[MIT License](LICENSE)
