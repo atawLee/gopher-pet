@@ -62,11 +62,12 @@ func draw(p Pet, msg string, clear bool) {
 
   조약돌 %d   네잎클로버 %d   황금 도토리 %d
 
+  %s
   “%s”
 
   1 밥 주기   2 보물 찾기   3 낮잠
   4 커밋 간식   n 이름 변경   q 종료
-  > `, p.Name, p.stage(), p.portrait(), p.level(), progress, bar(p.Food), bar(p.Energy), p.Treasures[0], p.Treasures[1], p.Treasures[2], msg)
+  > `, p.Name, p.stage(), p.portrait(), p.level(), progress, bar(p.Food), bar(p.Energy), p.Treasures[0], p.Treasures[1], p.Treasures[2], p.forecast(), msg)
 }
 
 // Reload under the lock so an open game never overwrites a hook's reward.
@@ -91,7 +92,7 @@ func update(path, cmd, name string) (Pet, string, error) {
 		return p, "", err
 	}
 	p.tick(time.Now())
-	before := p.stage()
+	before := p.level()
 	switch cmd {
 	case "":
 	case "n":
@@ -106,10 +107,14 @@ func update(path, cmd, name string) (Pet, string, error) {
 		if cmd == "4" {
 			if out, err := exec.Command("git", "rev-parse", "--verify", "HEAD").Output(); err == nil {
 				head = strings.TrimSpace(string(out))
+				if !p.Claimed[head] && p.level() < maxLevel {
+					p.recordCommit(head)
+				}
 			}
 		}
 		msg = p.act(cmd, head, rand.Intn(100))
-		if p.stage() != before {
+		p.evolve(before)
+		if p.level()/10 != before/10 {
 			msg += "  " + p.stage() + "로 진화!"
 		}
 	}
@@ -117,6 +122,10 @@ func update(path, cmd, name string) (Pet, string, error) {
 }
 
 func run() error {
+	if len(os.Args) == 2 && os.Args[1] == "paths" {
+		paths()
+		return nil
+	}
 	if len(os.Args) == 2 && os.Args[1] == "gallery" {
 		gallery()
 		return nil
@@ -127,7 +136,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
-		dir = filepath.Join(home, ".gopher-pet")
+		dir = filepath.Join(home, ".gopher-pet", "orca")
 	}
 	if err := os.MkdirAll(dir, 0700); err != nil {
 		return err
@@ -144,7 +153,7 @@ func run() error {
 			}
 			return err
 		default:
-			return errors.New("사용법: gopher-pet [install|uninstall|feed|gallery]")
+			return errors.New("사용법: gopher-pet [install|uninstall|feed|gallery|paths]")
 		}
 	}
 	info, err := os.Stdout.Stat()

@@ -6,6 +6,8 @@ import (
 )
 
 type Pet struct {
+	Role             Role
+	Votes            map[Role]int
 	Name             string
 	Food, Energy, XP int
 	LastMealTick     time.Time

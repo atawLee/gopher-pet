@@ -117,7 +117,13 @@ var outfits = [...]struct{ name, art string }{
          (___) (___)`},
 }
 
-func (p Pet) stage() string { return outfits[p.level()/10].name }
+func (p Pet) stage() string {
+	name := outfits[p.level()/10].name
+	if form, ok := forms[p.Role]; ok {
+		return name + " & " + form.title
+	}
+	return name
+}
 
 func (p Pet) portrait() string {
 	eye := "(o)"
@@ -129,7 +135,7 @@ func (p Pet) portrait() string {
 	case p.Food >= 9:
 		eye = "(^)"
 	}
-	return strings.ReplaceAll(strings.Trim(outfits[p.level()/10].art, "\n"), "(o)", eye)
+	return p.decorate(strings.Trim(outfits[p.level()/10].art, "\n"), eye)
 }
 
 func gallery() {
