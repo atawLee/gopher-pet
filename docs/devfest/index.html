@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#082934">
+<title>Gopher Pet · 커밋으로 키우는 고퍼</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#082934;color:#f8faf7;font-family:"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;--mint:#7bf5c5;--ink:#082934;--green:#006c58;--mono:Menlo,Consolas,"Liberation Mono",monospace}
+main{--fg:#f9fcfc;--bg:var(--ink);--hi:var(--mint);--sub:#bbd4db;position:relative;min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;background:var(--bg);color:var(--fg);padding:4.7vh 6vw 3vh;font-size:clamp(16px,min(1.95vw,3.45vh),44px)}
+main.light{--fg:var(--ink);--bg:#f7f7ef;--hi:var(--green);--sub:#3c5e64}
+header,footer,.controls,.row,.brand{display:flex;align-items:center;gap:1em}header,footer{justify-content:space-between;font: bold .68em var(--mono);letter-spacing:.03em}.brand{font-weight:800}.dots{display:inline-flex;gap:.33em}.dots i{width:.65em;aspect-ratio:1;background:#6cafff;border-radius:50%}.dots i:nth-child(2){background:#ff8074}.dots i:nth-child(3){background:#fbc544}.dots i:nth-child(4){background:#3eb980}
+section{margin:4vh 0;animation:enter .22s ease-out}section[hidden],[hidden]{display:none!important}
+@keyframes enter{from{opacity:.25;transform:translateY(5px)}}@media(prefers-reduced-motion:reduce){section{animation:none}}
+h1,h2,h3,p,pre{margin:0}h1{font:800 4.8em/.99 system-ui;letter-spacing:-.075em;color:var(--hi)}h2{font-size:2.15em;line-height:1.25;letter-spacing:-.05em}h3{font-size:1.26em;letter-spacing:-.025em;color:var(--hi);margin-bottom:.6em}p{line-height:1.6;color:var(--sub);font-size:1em;letter-spacing:-.012em}strong{color:var(--fg)}code,pre,.cmd{font-family:var(--mono)}pre{line-height:1.23;color:var(--hi);font-weight:bold;white-space:pre;letter-spacing:0}.ascii{font-size:1.38em}.cover{margin-top:.65em;font-weight:700;font-size:1.75em;letter-spacing:-.04em}.row{justify-content:space-between;gap:4vw}.row>div{flex:1;min-width:0}.row>div.wide{flex:1.55}.spaced{margin-top:8vh}.lead{margin-top:1.1em}.cmd{font-size:.98em;line-height:1.65;display:block;margin-top:.8em;color:var(--hi);font-weight:700}.cmd:before{content:"$ ";opacity:.58}.kicker{color:var(--hi);font:bold .74em var(--mono);letter-spacing:.07em;margin-bottom:1.1em}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:9vh}.steps>div{border-top:2px solid var(--hi);padding-top:1.05em}.steps b{display:block;font:700 .88em var(--mono);color:var(--hi);margin-bottom:1.4em}.steps h3{color:var(--fg)}
+.big{font:bold 2.1em/1.3 var(--mono);color:var(--hi);letter-spacing:-.05em}button,a{color:inherit}button{font:inherit;background:none;border:0;cursor:pointer;min-width:2em;min-height:2.5em;border-radius:7px;padding:0 .55em}button:hover,button:focus-visible{background:color-mix(in srgb,var(--hi) 17%,transparent)}button:disabled{opacity:.35;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid var(--hi)}a{text-underline-offset:.22em;color:var(--hi)}#meter{height:5px;background:var(--hi);position:absolute;left:0;bottom:0}.controls{gap:.4em}.arrow{font-size:1.32em;min-height:2em}#position{font:inherit}.nav{display:flex;align-items:center;gap:.8em}.nav button{color:var(--sub)}.anim{font-size:.94em;text-align:center}.anim pre{width:fit-content;margin:auto;text-align:left}.anim button{font-size:.8em;margin-top:1em;border:1px solid var(--hi);color:var(--hi);padding:.5em 1.1em}#counter{font:.85em var(--mono);margin:1em 0 .2em}
+#note{position:fixed;z-index:2;right:3vw;bottom:10vh;width:min(580px,94vw);max-height:76vh;overflow:auto;background:#fffdf5;color:#082934;padding:1.5rem 1.8rem 2rem;box-shadow:0 8px 50px #0005;border-radius:16px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.65;font-size:clamp(17px,1.4vw,28px)}#note button{float:right;font-size:1.25em}.result{font-size:.92em}
+@media(max-aspect-ratio:1/1){main{font-size:clamp(16px,3.55vw,28px);padding:4vh 5vw 2vh}.row,.steps{display:flex;flex-direction:column;align-items:stretch;gap:3.5vh}.steps,.spaced{margin-top:4vh}.steps b{float:left;margin:0 1em 0 0;line-height:1.6}.steps h3{font-size:1.15em}.steps>div{padding-top:.7em}h1{font-size:3.65em}h2{font-size:1.78em}.ascii{font-size:1.06em;margin:auto}.result{font-size:3.6vw;margin:auto}.cover{font-size:1.45em}footer,header{font-size:.78em}button{min-height:44px}footer{gap:.2em}.controls{gap:.1em}.nav{gap:.1em}.nav button{padding:0 .3em}.nav button span{display:none}.cmd{font-size:.89em}.lead{margin-top:.6em}}
+@media print{main,main.light{display:block;padding:0;--fg:#082934;--sub:#254c52;--hi:#006c58;background:white;font-size:1.9vw}section,section[hidden]{display:block!important;break-after:page;margin:0;padding:10vh 4vw}footer,header,#meter,#note,button{display:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="dots"><i></i><i></i><i></i><i></i></span> DEVFEST / GO</div><span id="chapter"></span></header>
+<section data-chapter="atawLee">
+<div class="row"><div class="wide"><h1>Gopher Pet</h1><div class="cover">커밋으로 키우는 고퍼</div><p class="lead">Go와 Google ADK로 만든 터미널 반려동물</p></div><pre class="ascii" aria-label="아기 고퍼"> _ .---. _
+( (o) (o) )
+ |  (Y)  |
+ |  |_|  |
+(u)     (u)
+ (__) (__)</pre></div>
+</section>
+<section hidden data-chapter="GOPHER PET / 01">
+<h2>18번 커밋하면 고퍼가 어떻게 달라질까요?</h2>
+<div class="row spaced"><div><h3>레벨 1에서 시작합니다</h3><p>연동할 Git 저장소에서 한 번만 실행하세요.</p><code class="cmd">gopher-pet install</code><p class="lead">평소처럼 코드를 고치고 커밋하면<br>고퍼가 경험치를 얻습니다.</p></div><div class="anim"><pre id="sample"> _ .---. _
+( (o) (o) )
+ |  (Y)  |
+ |  |_|  |
+(u)     (u)
+ (__) (__)</pre><p id="counter" aria-live="polite"></p><button id="grow">커밋 성장 미리보기</button></div></div>
+</section>
+<section hidden data-chapter="GIT / 02">
+<h2>Git이 커밋을 알리면 고퍼가 5 XP를 얻습니다</h2>
+<div class="steps"><div><b>01</b><h3>Git 훅 실행</h3><p>커밋이 성공하면 Git이 <code>post-commit</code> 훅으로 고퍼펫을 호출합니다.</p></div><div><b>02</b><h3>변경 확인</h3><p>이미 처리한 해시와 변경 파일이 없는 커밋은 건너뜁니다.</p></div><div><b>03</b><h3>성장 기록 저장</h3><p>새 커밋에 5 XP를 주고 날짜별 커밋 수와 경험치를 로컬 파일에 저장합니다.</p></div></div>
+</section>
+<section hidden data-chapter="EVOLUTION / 03">
+<h2>변경한 코드에 따라 동료와 직업이 달라집니다</h2>
+<div class="row spaced"><div><h3>동료는 파일 종류로 정합니다</h3><p>구현, 테스트, 문서, 자동화에<br>커밋당 한 표씩 줄 수 있습니다.</p><p class="lead">구현이 1위면 <strong>공학 로봇</strong>이,<br>공동 1위면 <strong>범고래</strong>가 따라옵니다.</p></div>
+<div><h3>직업은 기술 단서로 추정합니다</h3><p>같은 <code>.ts</code> 파일에서도 어떤 라이브러리를<br>썼는지에 따라 판단이 달라집니다.</p><p class="lead"><strong>React</strong>는 프론트엔드,<br><strong>NestJS</strong>는 백엔드의 단서입니다.</p></div></div>
+</section>
+<section hidden data-chapter="GOOGLE ADK / 04">
+<h2>10레벨마다 Google ADK가 직업을 분석합니다</h2>
+<div class="steps"><div><b>01</b><h3>Go가 단서를 집계</h3><p>최근 커밋 최대 20개에서 기술별 커밋 수를 세고 직업 후보를 좁힙니다.</p></div><div><b>02</b><h3>ADK가 모델을 호출</h3><p>분류 에이전트가 집계한 숫자를 로컬 Qwen 모델에 전달합니다.</p></div><div><b>03</b><h3>직업을 저장</h3><p>고퍼펫이 모델의 답을 검증해 프로필에 저장하고 모델 실행을 끝냅니다.</p></div></div>
+<p class="lead">로컬 AI를 켰을 때만 실행합니다. 모델이 응답하지 않아도 경험치와 동료는 유지됩니다.</p>
+</section>
+<section hidden data-chapter="ORCA / 05">
+<h2>할 일 앱을 만들며 레벨 10에 도달했습니다</h2>
+<div class="row spaced"><pre class="result" aria-label="꼬마 탐험가와 공학 로봇">    _____
+  _/_____|__
+ ( [^] [^] )  _             |
+  |  (Y)  |  /|          .-----.
+ /|  |_|  | / |          | 0 0 |
+[ (u)---(u)/  |          | [_] |
+ \|__[_]__|   |          o-----o
+  (__) (__)   |           [] []</pre><div><h3>꼬마 탐험가와 공학 로봇</h3><div class="big">18 × 5 = 90 XP</div><p class="lead">브라우저 코드가 바뀐 커밋 11개와<br>UI 경로가 바뀐 커밋 10개를 확인했습니다.</p><p class="lead">직업은 <strong>프론트엔드 엔지니어</strong>입니다.</p></div></div>
+</section>
+<section hidden data-chapter="LIVE DEMO / 06">
+<h2>터미널에서 두 결과를 비교해 봅시다</h2>
+<div class="row spaced"><div><h3>예시 데이터로 모델 실행</h3><code class="cmd">gopher-pet analyze --demo</code><p class="lead">화면과 서버를 함께 개발한 예시로<br>로컬 모델을 실행합니다.</p><p class="lead"><strong>풀스택 개발자</strong>로 분류됐습니다.<br>예시 결과는 저장하지 않습니다.</p></div>
+<div><h3>실제 커밋 기록 확인</h3><code class="cmd">gopher-pet status</code><p class="lead">할 일 앱을 만들면서 키운 고퍼의<br>레벨과 직업을 확인합니다.</p><p class="lead"><strong>프론트엔드 엔지니어</strong><br>레벨 10, 누적 90 XP</p></div></div>
+</section>
+<section hidden data-chapter="OPEN SOURCE / MIT">
+<div class="row"><div class="wide"><div class="kicker">GOPHER PET</div><h2>여러분의 고퍼는<br>어떤 직업을 얻을까요?</h2><p class="lead"><a href="https://github.com/atawLee/gopher-pet" target="_blank" rel="noopener">github.com/atawLee/gopher-pet ↗</a></p></div><pre class="ascii" aria-label="100레벨 고퍼">     *   .   .   *
+       \ |\ /| /
+        \|_*_|/
+ .--.  ( (o) (o) )  .--.
+(____\  |  (Y)  |  /____)
+ (____\ |  |_|  | /____)
+  (___ (u)\ * /(u) ___)
+       /   \ /   \
+      / *   V   * \
+     /_____/ \_____\
+       (___) (___)</pre></div>
+</section>
+<footer><div class="nav"><button id="notes">노트 <span>N</span></button><button id="full">전체 화면 <span>F</span></button></div><div class="controls"><button class="arrow" id="prev" aria-label="이전 슬라이드">←</button><span id="position" aria-live="polite"></span><button class="arrow" id="next" aria-label="다음 슬라이드">→</button></div></footer>
+<div id="meter"></div>
+</main>
+<aside hidden id="note"><button id="close" aria-label="노트 닫기">×</button><div id="script"></div></aside>
+<script>
+const notes=[
+'0:00–0:25  도입\n커밋할 때마다 터미널 속 고퍼가 자란다면 어떨까요? 오늘 만든 Gopher Pet은 Go로 작성한 오픈소스입니다. 간단한 할 일 앱을 만드는 동안 고퍼가 어떻게 달라지는지 보여드릴게요. 목표는 18번의 커밋으로 레벨 10에 도달하는 겁니다.',
+'0:25–0:55  사용 경험\n왼쪽은 처음 만나는 고퍼입니다. 저장소 안에서 gopher-pet install을 한 번 실행하면 Git이 이후 커밋을 고퍼에게 알려 줍니다. 고퍼펫을 켜 두거나 직접 밥을 줄 필요가 없습니다. 여러 저장소를 연결해도 같은 저장 경로를 쓰면 한 마리가 함께 자랍니다.',
+'0:55–1:35  커밋 한 건의 처리\n예를 들어 앱에 할 일을 추가하는 기능을 커밋합니다. Git은 커밋이 성공한 뒤 post-commit 훅을 실행합니다. 고퍼펫은 git rev-parse로 HEAD 해시를 읽고 git diff-tree로 바뀐 경로를 확인합니다. 이미 보상한 해시와 변경 파일이 없는 커밋은 건너뜁니다. 저장할 때는 잠금을 걸고 최신 JSON을 다시 읽어서 동시에 같은 보상을 두 번 받지 않게 합니다.\n코드 위치: internal/adapter/git, internal/domain/actions.go, internal/adapter/storage/json.go',
+'1:35–2:15  두 가지 판정\n한 커밋에서 구현 파일 다섯 개와 테스트 파일 하나를 수정하면 구현과 테스트에 한 표씩 들어갑니다. 매 10레벨에 가장 많은 표를 얻은 활동으로 동료가 결정되고, 공동 1위면 범고래 오르카가 나타납니다. 이후 표는 초기화합니다. 반면 직업을 정할 때는 같은 .ts 파일이라도 React를 썼는지, NestJS를 썼는지 같은 단서를 봅니다. 직업은 최근 작업에 대한 추정입니다.',
+'2:15–3:05  Google ADK의 역할\n로컬 AI를 켠 경우에만 추가된 코드와 경로에서 미리 정한 기술 단서를 찾습니다. 모델에는 원본 코드나 파일명 대신 최근 최대 20개 커밋의 단서별 횟수를 보냅니다. Go가 근거가 있는 직업으로 후보를 좁히고 Google ADK의 Runner가 분류 에이전트를 실행합니다. Go에서 구현한 모델 어댑터가 llama-cli를 단발 실행하고 Qwen2.5-Coder 1.5B가 JSON으로 응답합니다. 10레벨마다 별도 프로세스에서 실행하기 때문에 커밋이 추론을 기다리지 않습니다. 실패해도 경험치와 동료는 유지됩니다.\n코드 위치: internal/adapter/llm, internal/application/analyze.go, internal/domain/profile.go',
+'3:05–3:50  실제 결과\n별도 orca 워크트리에 할 일 앱을 만들고 추가, 필터, 브라우저 저장 기능 등을 18번에 나눠 커밋했습니다. 시작점은 레벨 1, 0 XP입니다. 18 곱하기 5는 90이므로 아홉 번 레벨이 올라 10이 됩니다. 구현 표가 가장 많아 공학 로봇을 만났습니다. 브라우저 단서는 11개 커밋, UI 경로 단서는 10개 커밋에서 나왔고 한 커밋에 두 단서가 모두 있을 수 있습니다. 이 사례에서는 직업 후보가 프론트엔드 하나였으므로 모델의 전반적인 정확도를 입증하는 실험은 아닙니다. 같은 해시를 다시 처리해도 90 XP였습니다.',
+'3:50–4:40  터미널 시연\n발표 전에 gopher-pet ai status로 활성화를 확인하세요. 준비가 필요하면 네트워크가 있을 때 gopher-pet ai setup으로 약 1.12 GB 모델을 받으세요.\n먼저 gopher-pet analyze --demo를 실행합니다. 이 명령은 예시 통계로 실제 모델을 구동하며 저장하지 않습니다. 다음으로 orca 워크트리에서 아래 명령으로 실제 18개 커밋의 저장 결과를 보여 주세요.\ncd orca\nGOPHER_HOME="$(git rev-parse --absolute-git-dir)/pet" ./gopher-pet status\n시간이 부족하거나 모델이 응답하지 않으면 앞 슬라이드의 실제 기록으로 설명하세요.',
+'4:40–5:00  마무리\n여러분은 오늘 어떤 코드를 가장 많이 고치셨나요? 저장소를 복제해 Go로 빌드하고 원하는 프로젝트에서 gopher-pet install을 실행하면 시작할 수 있습니다. 여러분이 쓰는 프레임워크가 아직 분류되지 않는다면 단서와 테스트를 한 쌍으로 기여해 주세요.\nhttps://github.com/atawLee/gopher-pet'
+];
+
+const $=id=>document.getElementById(id), slides=[...document.querySelectorAll("section")];
+const read=()=>Math.min(slides.length-1,Math.max(0,(parseInt(location.hash.slice(1),10)||1)-1));
+let index=read(),timer,steps=0;
+const baby=$("sample").textContent,ten=document.querySelector(".result").textContent;
+function growth(n){
+ steps=n;
+ $("counter").textContent="커밋 "+n+"개   ·   Lv."+(1+Math.floor(n/2))+"   ·   "+n*5+" XP";
+ $("sample").textContent=n===18?ten:baby;
+ $("sample").style.fontSize=n===18?".78em":"1.13em";
+ $("grow").textContent=n===18?"처음으로":"커밋 성장 미리보기";
+}
+$("grow").onclick=()=>{
+ clearInterval(timer);
+ if(steps===18){growth(0);return}
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches){growth(18);return}
+ timer=setInterval(()=>{growth(steps+1);if(steps===18)clearInterval(timer)},160)
+};
+function show(n){
+ index=Math.min(slides.length-1,Math.max(0,n));
+ slides.forEach((s,i)=>s.hidden=i!==index);
+ clearInterval(timer);growth(0);
+ $("chapter").textContent=slides[index].dataset.chapter;
+ document.querySelector("main").classList.toggle("light",[1,2,4,6].includes(index));
+ $("position").textContent="0"+(index+1)+" / 08";
+ $("meter").style.width=100*(index+1)/slides.length+"%";
+ $("prev").disabled=!index;$("next").disabled=index===slides.length-1;
+ $("script").textContent=notes[index];$("note").scrollTop=0;
+ if(location.hash!=="#"+(index+1))history.replaceState(null,"","#"+(index+1));
+ window.scrollTo(0,0);
+}
+$("prev").onclick=()=>show(index-1);$("next").onclick=()=>show(index+1);
+$("notes").onclick=()=>{$("note").hidden=!$("note").hidden};
+$("close").onclick=()=>{$("note").hidden=true};
+$("full").onclick=async()=>{try{
+ if(document.fullscreenElement)await document.exitFullscreen();
+ else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();
+ else if(document.documentElement.webkitRequestFullscreen)document.documentElement.webkitRequestFullscreen();
+ else $("full").textContent="브라우저 메뉴에서 전체 화면 선택";
+}catch{$("full").textContent="전체 화면 사용 불가"}};
+document.addEventListener("fullscreenchange",()=>{$("full").textContent=document.fullscreenElement?"전체 화면 종료":"전체 화면 F"});
+window.addEventListener("hashchange",()=>show(read()));
+window.addEventListener("keydown",e=>{
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key===" "&&e.target.closest("button,a"))return;
+ const k=e.key.toLowerCase();
+ if(["arrowright","pagedown"," "].includes(k))show(index+1);
+ else if(["arrowleft","pageup"].includes(k))show(index-1);
+ else if(k==="home")show(0);
+ else if(k==="end")show(7);
+ else if(k==="n")$("notes").click();
+ else if(k==="f")$("full").click();
+ else if(k==="escape")$("close").click();
+ else return;
+ e.preventDefault()
+});
+let touch;
+document.querySelector("main").addEventListener("touchstart",e=>touch=e.touches[0],{passive:true});
+document.querySelector("main").addEventListener("touchend",e=>{
+ if(!touch)return;
+ const dx=e.changedTouches[0].clientX-touch.clientX,dy=e.changedTouches[0].clientY-touch.clientY;
+ if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.6)show(index+(dx<0?1:-1));
+ touch=null;
+},{passive:true});
+show(index);
+</script>
+</body>
+</html>
