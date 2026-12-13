@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"testing"
+
+	"gopher-pet/internal/domain"
 )
 
 func TestPostCommit(t *testing.T) {
@@ -35,14 +37,18 @@ func TestPostCommit(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		var p Pet
-		if err = json.Unmarshal(data, &p); err != nil || p.XP != xp || p.Food != 10 {
+		var p domain.Pet
+		if err = json.Unmarshal(data, &p); err != nil || p.XP != xp || p.Food != 10 || p.Votes[domain.Writer] != 1 {
 			t.Fatal(p, err)
 		}
 	}
 	run("git", "init")
 	run(bin, "install")
 	run(bin, "install")
+	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("test"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	run("git", "add", "README.md")
 	commit()
 	check(5)
 	run(bin, "feed")
